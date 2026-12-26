@@ -8,6 +8,12 @@
     --accent: light-dark(#1d5fae, #8ab8f0);
     --on-accent: light-dark(#fff, #10151c);
     --danger: light-dark(#b3261e, #f2938c);
+    /* Chart colours, checked for colour-blind separation in this order. */
+    --petrol: light-dark(#257de0, #338ced);
+    --diesel: light-dark(#f47230, #e76624);
+    --hybrid: light-dark(#00b894, #00a888);
+    --electric: light-dark(#f2a600, #d28e05);
+    --other: light-dark(#8a919c, #858c97);
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
@@ -43,3 +49,23 @@ dd { margin: 0; font-weight: 600; }
 table { width: 100%; margin-top: 1.25rem; border-collapse: collapse; }
 th, td { padding: .5rem 0; text-align: left; border-top: 1px solid var(--border); }
 .number { text-align: right; font-variant-numeric: tabular-nums; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.5rem 2rem; }
+.charts h2 { margin-bottom: .5rem; }
+.chart-row { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; min-height: 2rem; font-size: .9rem; }
+.bar { position: relative; display: flex; align-items: center; border-left: 1px solid var(--border); }
+.bar .total { padding-left: .5rem; font-weight: 600; }
+/* 2.5rem is kept free for the total. The left border separates stacked fuels without lengthening the bar. */
+.segment { flex: none; width: calc((100% - 2.5rem) * var(--share)); height: 1.25rem; background: var(--fuel); forced-color-adjust: none; }
+.segment + .segment { border-left: 2px solid var(--card); }
+.segment:nth-last-child(2) { border-radius: 0 4px 4px 0; }
+.segment:hover::after, .segment:focus-visible::after { content: attr(aria-label); position: absolute; left: 0; bottom: calc(100% + .25rem); z-index: 1; padding: .25rem .5rem; border-radius: .25rem; background: var(--text); color: var(--card); white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .75rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
+.legend li::before { content: ""; display: inline-block; width: .75rem; height: .75rem; margin-right: .4rem; border-radius: 2px; background: var(--fuel); forced-color-adjust: none; }
+.chart-table { margin-top: 1rem; overflow-x: auto; }
+.chart-table summary { color: var(--accent); cursor: pointer; font-size: .9rem; }
+.chart-table th:not(:last-child), .chart-table td:not(:last-child) { padding-right: 1rem; }
+.fuel-petrol { --fuel: var(--petrol); }
+.fuel-diesel { --fuel: var(--diesel); }
+.fuel-hybrid { --fuel: var(--hybrid); }
+.fuel-electric { --fuel: var(--electric); }
+.fuel-other { --fuel: var(--other); }

@@ -77,6 +77,33 @@ class VehicleTest extends TestCase
         ]);
     }
 
+    public function test_the_dashboard_charts_count_cars_by_fuel_and_engine_size(): void
+    {
+        $user = User::factory()->create();
+        $user->vehicles()->create(['registration' => 'A1', 'fuel_type' => 'ELECTRICITY']);
+        $this->actingAs($user)->get('/vehicles')->assertDontSee('Cars by fuel type');
+
+        $user->vehicles()->createMany([
+            ['registration' => 'A2', 'fuel_type' => 'DIESEL', 'engine_capacity' => 1968],
+            ['registration' => 'A3', 'fuel_type' => 'PETROL', 'engine_capacity' => 1998],
+            ['registration' => 'A4', 'fuel_type' => 'PETROL', 'engine_capacity' => 1596],
+            ['registration' => 'A5', 'fuel_type' => 'PETROL', 'engine_capacity' => 1598],
+            ['registration' => 'A6', 'fuel_type' => 'STEAM', 'engine_capacity' => 999],
+        ]);
+
+        $response = $this->get('/vehicles')->assertSee('Cars by fuel type');
+        $this->assertEquals(
+            ['PETROL' => 3, 'DIESEL' => 1, 'ELECTRICITY' => 1, 'OTHER' => 1],
+            $response->viewData('fuelCounts')->all(),
+        );
+        $this->assertSame('PETROL', $response->viewData('fuelCounts')->keys()->first());
+        $engines = $response->viewData('engineCounts');
+        $this->assertSame(['1.0 L', '1.6 L', '2.0 L', 'Not recorded'], $engines->keys()->all());
+        $this->assertSame(['PETROL' => 2], $engines['1.6 L']->all());
+        $this->assertEquals(['PETROL' => 1, 'DIESEL' => 1], $engines['2.0 L']->all());
+        $response->assertSee('2.0 L, Diesel: 1 car')->assertSee('1.6 L, Petrol: 2 cars');
+    }
+
     #[DataProvider('failures')]
     public function test_dvla_failures_are_reported_and_store_nothing(int $status, string $message): void
     {

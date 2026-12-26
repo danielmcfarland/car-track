@@ -14,6 +14,8 @@
         <button>Look up and add</button>
     </form>
 
+    @includeWhen($vehicles->count() > 1, 'vehicles.charts')
+
     @forelse ($vehicles as $vehicle)
         <a class="card vehicle" href="{{ route('vehicles.show', $vehicle) }}">
             <span class="plate">{{ $vehicle->registration }}</span>

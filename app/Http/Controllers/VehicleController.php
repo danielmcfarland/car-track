@@ -14,13 +14,21 @@ class VehicleController extends Controller
 {
     public function index(Request $request): View
     {
+        // Oldest first, with cars the DVLA gave no date for at the end.
+        $vehicles = $request->user()->vehicles()->with('latestMileage')
+            ->orderByRaw('first_registered_on is null')
+            ->orderBy('first_registered_on')
+            ->orderBy('registration')
+            ->get();
+
         return view('vehicles.index', [
-            // Oldest first, with cars the DVLA gave no date for at the end.
-            'vehicles' => $request->user()->vehicles()->with('latestMileage')
-                ->orderByRaw('first_registered_on is null')
-                ->orderBy('first_registered_on')
-                ->orderBy('registration')
-                ->get(),
+            'vehicles' => $vehicles,
+            'fuelCounts' => $vehicles->countBy(fn (Vehicle $vehicle) => $vehicle->fuelGroup())->sortDesc(),
+            // Engine size => fuel => number of cars, smallest engine first and unrecorded sizes last.
+            'engineCounts' => $vehicles
+                ->sortBy(fn (Vehicle $vehicle) => $vehicle->engine_capacity ?: PHP_INT_MAX)
+                ->groupBy(fn (Vehicle $vehicle) => $vehicle->engineSize())
+                ->map(fn ($group) => $group->countBy(fn (Vehicle $vehicle) => $vehicle->fuelGroup())),
         ]);
     }
 
