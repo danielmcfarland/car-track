@@ -15,7 +15,12 @@ class VehicleController extends Controller
     public function index(Request $request): View
     {
         return view('vehicles.index', [
-            'vehicles' => $request->user()->vehicles()->with('latestMileage')->orderBy('registration')->get(),
+            // Oldest first, with cars the DVLA gave no date for at the end.
+            'vehicles' => $request->user()->vehicles()->with('latestMileage')
+                ->orderByRaw('first_registered_on is null')
+                ->orderBy('first_registered_on')
+                ->orderBy('registration')
+                ->get(),
         ]);
     }
 

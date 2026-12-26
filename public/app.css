@@ -37,6 +37,7 @@ button.danger { color: var(--danger); }
 .notice.error { border-left-color: var(--danger); }
 .notice p { margin: 0; }
 dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; }
+.vehicle dl { flex-basis: 100%; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .5rem 1rem; margin: .25rem 0 0; }
 dt { color: var(--muted); font-size: .9rem; }
 dd { margin: 0; font-weight: 600; }
 table { width: 100%; margin-top: 1.25rem; border-collapse: collapse; }

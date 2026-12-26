@@ -61,6 +61,22 @@ class VehicleTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_the_dashboard_shows_details_and_sorts_by_first_registration(): void
+    {
+        $user = User::factory()->create();
+        $user->vehicles()->createMany([
+            ['registration' => 'AA1NONE', 'make' => 'TESLA'],
+            ['registration' => 'BB20NEW', 'fuel_type' => 'DIESEL', 'engine_capacity' => 1968, 'first_registered_on' => '2020-03-01'],
+            ['registration' => 'CC12OLD', 'fuel_type' => 'PETROL', 'engine_capacity' => 1596, 'first_registered_on' => '2012-05-01'],
+        ]);
+
+        $this->actingAs($user)->get('/vehicles')->assertSeeInOrder([
+            'CC12OLD', 'May 2012', '1,596 cc', 'PETROL',
+            'BB20NEW', 'March 2020', '1,968 cc', 'DIESEL',
+            'AA1NONE', 'Unknown', 'Not recorded', 'Unknown',
+        ]);
+    }
+
     #[DataProvider('failures')]
     public function test_dvla_failures_are_reported_and_store_nothing(int $status, string $message): void
     {
