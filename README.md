@@ -118,7 +118,7 @@ docker build -t car-track .
 `GITHUB_TOKEN`, so there are no secrets to set up.
 
 - A push to `main` publishes `latest`.
-- A tag such as `v1.2.0` publishes `1.2.0` and `1.2`.
+- A tag such as `v1.2.0` publishes `1.2.0`, `1.2` and `latest`.
 - Pull requests build the image without publishing it.
 
 To allow pulls without signing in, open the package on GitHub after the first publish and change its visibility to
