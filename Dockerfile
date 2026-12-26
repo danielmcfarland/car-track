@@ -22,7 +22,7 @@ RUN chmod +x /usr/local/bin/entrypoint \
     && mkdir -p /data \
     && chown -R www-data:www-data /data storage bootstrap/cache
 
-USER www-data
+# No USER: the entrypoint fixes ownership of /data, then drops to www-data.
 VOLUME /data
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD curl -fsS http://localhost:8000/up >/dev/null || exit 1

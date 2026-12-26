@@ -1,6 +1,13 @@
 #!/bin/sh
 set -e
 
+# Started as root only to make a bind-mounted /data writable; everything else,
+# including the web server, runs as www-data.
+if [ "$(id -u)" = 0 ]; then
+    chown -R www-data:www-data /data
+    exec su -p -s /bin/sh -- www-data "$0" "$@"
+fi
+
 # Keep a generated key in the data volume so sessions survive upgrades.
 if [ -z "$APP_KEY" ]; then
     if [ ! -s /data/app.key ]; then

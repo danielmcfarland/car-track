@@ -88,7 +88,8 @@ docker run -d --name car-track --restart unless-stopped \
 ### Good to know
 
 - **Data**: `/data` holds `database.sqlite` and the generated `app.key`. Keep it on a volume or you will lose
-  everything when the container is replaced. If you bind-mount a host directory instead, make it writable by UID 82.
+  everything when the container is replaced. A host directory
+  works too: the container sets its ownership to UID 82 on startup, then runs the app as that unprivileged user.
 - **Migrations** run each time the container starts.
 - **Configuration changes** need the container recreating: `docker compose up -d`.
 - **HTTPS**: the container serves plain HTTP on port 8000. For anything beyond localhost, put a reverse proxy such as
